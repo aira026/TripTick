@@ -1612,7 +1612,7 @@ function poolMapHTML(t){const ms=poolOf(t).filter(p=>p&&p.lat==null),miss=ms.len
  return tg+(poolMapOpen?`<div class="glass mapbox"><div id="poolmap" class="nowmap" role="application" aria-label="口袋名單地圖"></div></div>`:"")+note}
 function dailyMissingHTML(t){const m=[];getDays(t).forEach(d=>(d.items||[]).forEach(x=>{if(x&&x.q&&x.lat==null)m.push(x.h||x.q)}));
  if(!m.length)return"";
- return`<p class="meta" style="margin:8px 4px 0">有 ${m.length} 個景點沒標到地圖：${esc(m.slice(0,8).join("、"))}${m.length>8?"…":""}。「地點」改成「店名 城市」較容易找到。<button class="pill mini" data-a="georetry">重新查詢</button></p>`}
+ return`<div class="pt-miss"><details><summary>${m.length} 個景點沒標到地圖</summary><p>${esc(m.slice(0,8).join("、"))}${m.length>8?"…":""}。「地點」改成「店名 城市」較容易找到。</p></details><button class="pill mini" data-a="georetry">重新查詢</button></div>`}
 let poolGeoBusy=false,poolGeoAgain=false;
 async function poolGeoAll(tid,quiet){if(poolGeoBusy){poolGeoAgain=true;return}poolGeoBusy=true;
  try{do{poolGeoAgain=false;let t=TRIPS.find(x=>x.id===tid);if(!t||!_poolGuard(t))break;
