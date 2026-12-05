@@ -1072,3 +1072,11 @@ body.editing .pt-row .pt-ed .x{display:flex;align-items:center;justify-content:c
 .pill.mini.edt .i-edit{background:#3A2E26}
 .pill.mini.edt.on{background:#fff;color:#3A2E26;border-color:rgba(58,46,38,.28)}
 .pill.mini.edt.on .i-edit{background:#FF7A00}
+
+/* patch-ai-ui */
+.ai-chip.pill.gl{min-height:0;padding:7px 13px;font-size:.8rem;font-weight:400;border:1px solid transparent}
+.ai-steps b.ai-st{font-size:13px;font-weight:400}
+.ai-paste{margin-top:8px}
+.ai-paste summary{list-style:none;cursor:pointer}
+.ai-paste summary::-webkit-details-marker{display:none}
+.ai-paste textarea{margin-top:12px}
