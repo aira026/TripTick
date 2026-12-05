@@ -1004,7 +1004,7 @@ function liveHTML(t){const c=liveCalc(t),hd=(dot,ttl,meta,r)=>`<button type="but
  return hd(LIVE.sim?"sim":"on",LIVE.sim?"預覽模式":"現在 / 下一步",`${esc(day.k)}${day.date?" "+esc(day.date):""}`)+`
  <div class="lvrow"><small>現在</small><b>${now?esc((now.t?now.t+"　":"")+now.h):"尚未開始"}</b></div>
  <div class="lvrow nx"><small>下一步</small><b>${next?esc((next.t?next.t+"　":"")+next.h):"結束當天行程"}</b>${st?`<span class="lvst">${st}</span>`:""}</div>
- ${next?`<a class="pill lvnav" href="${navHref(t,{lat:next.lat,lng:next.lng,q:next.q,name:next.h},false)}" target="_blank" rel="noopener"><i class="ic ic-nav"></i>導航至下一站</a>`:""}
+ ${next?`<a class="pill lvnav" href="${navHref(t,{lat:next.lat,lng:next.lng,q:next.q,name:next.h},false)}" target="_blank" rel="noopener" aria-label="導航至下一站" title="導航至下一站"><i class="ic ic-nav"></i></a>`:""}
  <div class="nc-ctl"><button type="button" class="nc-btn" data-a="lvprev">上一個</button><button type="button" class="nc-btn" data-a="lvnext">下一個</button><button type="button" class="nc-btn" data-a="lvauto" ${LIVE.sim?"":"disabled"}>回到即時</button></div>`}
 /* ===== 換下一站景點：從口袋名單選一個，換掉「下一步」，原景點放回口袋名單 ===== */
 let SWAP=null;
@@ -1012,7 +1012,7 @@ function swapNextOpen(){const t=viewTrip();if(!t||!_poolGuard(t))return;
   const c=liveCalc(t);if(!c||c.off||!c.next){toast("目前沒有下一站可以換");return}
   const placed=poolPlaced(t),L=poolOf(t).filter(p=>p&&!placed[p.id]);
   SWAP={tid:t.id,d:c.d,i:c.i+1,h:c.next.h};
-  const rows=L.map(p=>`<div class="pt-row"><div class="pt-main"><div class="pt-name"><span>${esc(p.name)}</span></div>${p.note?`<p class="pt-note">${esc(p.note)}</p>`:""}${p.area?`<span class="pt-tag">${esc(p.area)}</span>`:""}</div><button class="cb" data-a="swappick" data-v="${esc(p.id)}">換成這個</button></div>`).join("");
+  const rows=L.map(p=>`<button type="button" class="swp-btn" data-a="swappick" data-v="${esc(p.id)}"><div class="pt-main"><div class="pt-name"><span>${esc(p.name)}</span></div>${p.note?`<p class="pt-note">${esc(p.note)}</p>`:""}${p.area?`<span class="pt-tag">${esc(p.area)}</span>`:""}</div></button>`).join("");
   modal(`<h3>換下一站</h3><p class="meta">把「${esc(c.next.h)}」換成口袋名單的地點，原本的會放回口袋名單。</p>${L.length?`<div class="pt-pool">${rows}</div>`:`<p>口袋名單沒有可換的地點。到「更多 › 口袋清單」新增，或先把已排入的地點移除。</p>`}`)}
 function swapNextDo(id){const t=viewTrip();if(!t||!SWAP||SWAP.tid!==t.id||!_poolGuard(t))return;
   const D=getDays(t),day=D[SWAP.d],old=day&&day.items&&day.items[SWAP.i],p=poolOf(t).find(x=>x&&x.id===id);
