@@ -697,8 +697,8 @@ function render(){const v=visible(),by=s=>v.filter(t=>t.status===s);zm=null;
   
   if(cur==="home")renderHome();
  const real=v.filter(t=>t.status!=="future");
- $("#stats").innerHTML=`<div class="glass stat"><b>${new Set(real.flatMap(t=>[t.countryCode||t.country,...(t.extraCountries||[]).map(c=>FL[c]||c)]).filter(Boolean)).size}</b><small>造訪國家</small></div><div class="glass stat"><b>${cityCount(real)}</b><small>造訪城市</small></div><div class="glass stat"><b>${real.reduce((s,t)=>s+nd(t),0)}</b><small>總天數</small></div><div class="glass stat"><b>${real.length}</b><small>趟旅行</small></div>`;
- MapView.render(v);if(cur==="map")MapView.refresh();
+ $("#stats").innerHTML=`<div class="glass stat"><b>${fpCountries(real).length}</b><small>造訪國家</small></div><div class="glass stat"><b>${cityCount(real)}</b><small>造訪城市</small></div><div class="glass stat"><b>${real.reduce((s,t)=>s+nd(t),0)}</b><small>總天數</small></div><div class="glass stat"><b>${real.length}</b><small>趟旅行</small></div>`;
+ MapView.render(v);try{fpAfterRender(real)}catch(e){}if(cur==="map")MapView.refresh();
  const emp='<p class="empty">還沒有旅程，點上方「＋ 新增旅程」開始記錄</p>';
  $("#l-past").innerHTML=pastOrder(by("past")).map(tcard).join("")||emp;renderFuture();photoGC();pastInit();renderDrawer();updBar();tick();syncLoc()}
 function tick(){const el=$("#cd"),t=viewTrip();if(!el||!t||!t.startDate)return;const now=new Date(),st=new Date(t.startDate+"T00:00");
@@ -1658,8 +1658,81 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b
  if(a==="msgo"){const t=visible().find(x=>x.id===v);if(!t)return;const pg=t.status==="past"?"past":t.status==="future"?"future":"now";closeMapSheet();go(pg);
   if(pg==="past")requestAnimationFrame(()=>{const el=[...document.querySelectorAll("#l-past .pc-item")].find(x=>x.dataset.pid===v);if(el)el.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"})})}});
 (()=>{let ty=null;
- document.addEventListener("touchstart",e=>{ty=e.target.closest&&e.target.closest("#msheet")?e.touches[0].clientY:null},{passive:true});
+ document.addEventListener("touchstart",e=>{ty=e.target.closest&&e.target.closest("#msheet")&&!e.target.closest(".ms-list")?e.touches[0].clientY:null},{passive:true});
  document.addEventListener("touchend",e=>{if(ty==null)return;const dy=e.changedTouches[0].clientY-ty;ty=null;if(dy>60)closeMapSheet()},{passive:true})})();
 
 /* patch-currency-sync：編輯旅程改「國家」時，自動帶入對應幣別（查不到就不動，仍可手動選） */
 document.addEventListener("input",e=>{const el=e.target;if(!el||el.id!=="f-country")return;const c=CUR[el.value.trim()],s=document.getElementById("f-cur");if(c&&s&&[...s.options].some(o=>o.value===c))s.value=c});
+
+/* patch-fp-focus：全球足跡——統計格變成篩選，地圖只亮選到的國家／城市／旅程；沒有座標的國家補一個國家級的點 */
+var _FPCX=null,FP={kind:null,sel:null,items:[]},FPX=[];
+function fpCX(){if(_FPCX)return _FPCX;var n={},c={};
+ ("日本,JP,36.2,138.3;台灣,TW,23.7,121.0;臺灣,TW,23.7,121.0;韓國,KR,36.5,127.9;南韓,KR,36.5,127.9;泰國,TH,15.0,101.0;越南,VN,16.0,107.8;新加坡,SG,1.35,103.82;馬來西亞,MY,4.2,102.0;香港,HK,22.32,114.17;澳門,MO,22.2,113.55;中國,CN,35.0,103.8;美國,US,39.8,-98.6;加拿大,CA,56.1,-106.3;英國,GB,54.0,-2.5;法國,FR,46.6,2.4;德國,DE,51.1,10.4;義大利,IT,42.8,12.5;西班牙,ES,40.2,-3.7;瑞士,CH,46.8,8.2;冰島,IS,64.9,-18.6;澳洲,AU,-25.7,134.5;紐西蘭,NZ,-41.0,174.0;印尼,ID,-2.5,118.0;菲律賓,PH,12.9,121.8;荷蘭,NL,52.2,5.3;奧地利,AT,47.6,14.1;捷克,CZ,49.8,15.5;捷克共和國,CZ,49.8,15.5;土耳其,TR,39.0,35.2;希臘,GR,39.1,22.9;挪威,NO,61.0,9.0;芬蘭,FI,64.0,26.0;瑞典,SE,62.0,15.0;"
+ +"斯洛伐克,SK,48.7,19.5;匈牙利,HU,47.2,19.5;波蘭,PL,52.0,19.4;葡萄牙,PT,39.6,-8.0;比利時,BE,50.6,4.6;丹麥,DK,56.0,9.5;克羅埃西亞,HR,45.1,15.5;斯洛維尼亞,SI,46.1,14.8;愛爾蘭,IE,53.3,-8.0;俄羅斯,RU,60.0,90.0;印度,IN,22.0,79.0;柬埔寨,KH,12.6,104.9;寮國,LA,18.5,103.8;緬甸,MM,21.0,96.0;尼泊爾,NP,28.4,84.1;斯里蘭卡,LK,7.8,80.7;馬爾地夫,MV,3.2,73.2;阿聯,AE,24.3,54.4;阿聯酋,AE,24.3,54.4;阿拉伯聯合大公國,AE,24.3,54.4;埃及,EG,26.8,30.0;摩洛哥,MA,31.8,-6.5;南非,ZA,-29.0,24.7;肯亞,KE,0.2,37.9;坦尚尼亞,TZ,-6.4,34.9;巴西,BR,-10.8,-52.9;阿根廷,AR,-34.6,-64.0;智利,CL,-35.7,-71.5;秘魯,PE,-9.2,-75.0;墨西哥,MX,23.6,-102.5;古巴,CU,21.5,-79.0;蒙古,MN,46.9,103.8;汶萊,BN,4.5,114.7;"
+ +"以色列,IL,31.4,35.0;約旦,JO,31.2,36.5;卡達,QA,25.3,51.2;沙烏地阿拉伯,SA,24.0,45.0;摩納哥,MC,43.74,7.42;盧森堡,LU,49.8,6.1;愛沙尼亞,EE,58.7,25.5;拉脫維亞,LV,56.9,24.9;立陶宛,LT,55.3,23.9;羅馬尼亞,RO,45.9,25.0;保加利亞,BG,42.7,25.5;塞爾維亞,RS,44.0,20.8;波士尼亞,BA,44.2,17.9;黑山,ME,42.7,19.3;阿爾巴尼亞,AL,41.1,20.0;北馬其頓,MK,41.6,21.7;馬爾他,MT,35.9,14.4;賽普勒斯,CY,35.0,33.2;喬治亞,GE,42.0,43.5;亞美尼亞,AM,40.2,44.9;烏茲別克,UZ,41.4,64.6;哈薩克,KZ,48.0,67.0;不丹,BT,27.4,90.4;斐濟,FJ,-17.8,178.0;烏克蘭,UA,49.0,31.4;梵蒂岡,VA,41.9,12.45;列支敦斯登,LI,47.16,9.55").split(";").forEach(function(r){var p=r.split(",");if(p.length<4)return;n[p[0]]=p[1];if(!c[p[1]])c[p[1]]=[+p[2],+p[3]]});
+ _FPCX={n:n,c:c};return _FPCX}
+function fpCode(name){name=String(name||"").trim();if(!name)return "";return FL[name]||fpCX().n[name]||name}
+function fpMain(t){return t.countryCode||fpCode(t.country)}
+function fpByDate(a,b){return String(b.startDate||"").localeCompare(String(a.startDate||""))}
+function fpReal(){return visible().filter(function(t){return t.status!=="future"})}
+function fpCountries(list){var M=new Map();
+ function add(key,name,t,main){if(!key)return;var e=M.get(key);if(!e){e={key:key,name:name||key,trips:[],main:false};M.set(key,e)}
+  if(e.trips.indexOf(t)<0)e.trips.push(t);if(main){e.main=true;if(t.country)e.name=t.country}}
+ list.forEach(function(t){add(fpMain(t),t.country,t,true);(t.extraCountries||[]).forEach(function(c){add(fpCode(c),c,t,false)})});
+ return Array.from(M.values())}
+function fpCities(list){var M=new Map();
+ list.forEach(function(t){var cc=t.countryCode||t.country||"",cs=getDays(t).map(function(d){return (d.city||"").trim()}).filter(Boolean),
+  src=cs.length?cs:[(t.title||"").trim()].filter(function(c){return c&&c!==t.country});
+  src.forEach(function(c){var k=cc+"|"+c.toLowerCase(),e=M.get(k);if(!e){e={name:c,cc:cc,ck:fpMain(t),cname:t.country||"",trips:[],refs:[]};M.set(k,e)}
+   if(e.trips.indexOf(t)<0){e.trips.push(t);var ds=null;if(cs.length){ds=[];getDays(t).forEach(function(d,i){if((d.city||"").trim().toLowerCase()===c.toLowerCase())ds.push(i+1)})}e.refs.push({id:t.id,days:ds})}})});
+ return Array.from(M.values())}
+function fpTripItem(t,label){return{id:"t:"+t.id,label:label,
+ mk:function(k){return k.t.id===t.id},ln:function(l){return l.t.id===t.id},
+ px:function(p){return p.e.trips.some(function(x){return x.id===t.id})}}}
+function fpBuild(kind,real){var it=[];
+ if(kind==="country"){fpCountries(real).sort(function(a,b){return b.trips.length-a.trips.length||String(a.name).localeCompare(String(b.name),"zh-Hant")}).forEach(function(e){
+   it.push({id:"c:"+e.key,label:e.name,mk:function(k){return fpMain(k.t)===e.key},ln:function(l){return fpMain(l.t)===e.key},px:function(p){return p.key===e.key}})})}
+ else if(kind==="city"){var G=new Map();
+  fpCities(real).forEach(function(c){var g=G.get(c.ck);if(!g){g={name:c.cname||c.cc,list:[]};G.set(c.ck,g)}g.list.push(c)});
+  Array.from(G.values()).sort(function(a,b){return b.list.length-a.list.length}).forEach(function(g){it.push({sep:g.name});
+   g.list.forEach(function(c){it.push({id:"y:"+c.ck+"|"+c.name.toLowerCase(),label:c.name,mk:function(k){return c.refs.some(function(r){return r.id===k.t.id&&(!r.days||r.days.indexOf(+k.s.day)>=0)})},px:function(p){return p.key===c.ck&&c.refs.some(function(r){return !r.days&&p.e.trips.some(function(x){return x.id===r.id})})}})})})}
+ else if(kind==="days"){real.slice().sort(function(a,b){return nd(b)-nd(a)||fpByDate(a,b)}).forEach(function(t){it.push(fpTripItem(t,t.title+" "+nd(t)+" 天"))})}
+ else if(kind==="trips"){var last="";real.slice().sort(fpByDate).forEach(function(t){var y=/^\d{4}/.test(t.startDate||"")?t.startDate.slice(0,4)+" 年":"未標日期";if(y!==last){it.push({sep:y});last=y}it.push(fpTripItem(t,t.title))})}
+ return it}
+function fpBar(){var el=document.getElementById("fp-chips");
+ if(!el){el=document.createElement("div");el.id="fp-chips";el.className="fp-chips";el.hidden=true;var st=document.getElementById("stats");if(st&&st.parentNode)st.parentNode.insertBefore(el,st.nextSibling)}
+ return el}
+function fpApply(anim){var mv=MapView;if(!mv||!mv.map)return;
+ var it=FP.sel?FP.items.filter(function(i){return i.id===FP.sel})[0]:null,lit=[],dim={opacity:.22,fillOpacity:.08};
+ (mv.marks||[]).forEach(function(k){var on=!it||it.mk(k);k.m.setStyle(on?{opacity:1,fillOpacity:.9}:dim);if(on&&it)lit.push(k.m.getLatLng())});
+ (mv.lines||[]).forEach(function(l){l.l.setStyle({opacity:!it?.85:(it.ln&&it.ln(l)?.95:.1)})});
+ FPX.forEach(function(p){var on=!it||(it.px&&it.px(p));p.m.setStyle(on?{opacity:1,fillOpacity:it?.9:.45}:dim);if(on&&it)lit.push(p.xy)});
+ try{if(it&&lit.length){var o={padding:[40,40],maxZoom:FP.kind==="city"?11:(FP.kind==="country"?7:8)};if(anim)o.duration=.8;mv.map[anim?"flyToBounds":"fitBounds"](L.latLngBounds(lit),o)}
+  else if(!it&&anim&&mv.pts&&mv.pts.length)mv.map.flyToBounds(L.latLngBounds(mv.pts),{padding:[30,30],maxZoom:6,duration:.8})}catch(e){}}
+function fpRefresh(real,anim){var bar=fpBar(),mv=MapView;
+ document.querySelectorAll("#stats .stat").forEach(function(el){var on=!!FP.kind&&el.getAttribute("data-v")===FP.kind;el.classList.toggle("on",on);el.setAttribute("aria-pressed",on?"true":"false")});
+ if(!FP.kind){bar.hidden=true;bar.innerHTML="";FP.items=[];FP.sel=null;fpApply(anim);return}
+ FP.items=fpBuild(FP.kind,real);
+ FP.items.forEach(function(i){if(i.sep)return;i.has=(mv.marks||[]).some(i.mk)||(!!i.px&&FPX.some(i.px))});
+ if(FP.sel&&!FP.items.some(function(i){return i.id===FP.sel&&i.has}))FP.sel=null;
+ var sl=bar.scrollLeft,h='<button type="button" class="glass fp-chip'+(FP.sel?'':' on')+'" data-a="fpsel" data-v="">全部</button>';
+ FP.items.forEach(function(i){if(i.sep)h+='<span class="fp-sep">'+esc(i.sep)+'</span>';else h+='<button type="button" class="glass fp-chip'+(i.id===FP.sel?' on':'')+(i.has?'':' off')+'" data-a="fpsel" data-v="'+esc(i.id)+'">'+esc(i.label)+'</button>'});
+ bar.innerHTML=h;bar.hidden=false;bar.scrollLeft=sl;fpApply(anim)}
+function fpAfterRender(real){
+ var K=["country","city","days","trips"];
+ document.querySelectorAll("#stats .stat").forEach(function(el,i){if(!K[i])return;el.setAttribute("data-a","statopen");el.setAttribute("data-v",K[i]);el.setAttribute("role","button");el.tabIndex=0});
+ FPX=[];
+ try{var mv=MapView;if(mv&&mv.layer&&mv.map){var ex=[];
+  fpCountries(real).forEach(function(e){var xy=fpCX().c[e.key];if(!xy)return;
+   if(e.trips.some(function(t){return fpMain(t)===e.key&&t.spots&&t.spots.length}))return;
+   var m=L.circleMarker(xy,{radius:6,color:"#FFFFFF",weight:2,fillColor:MAP_PIN,fillOpacity:.45}).addTo(mv.layer);
+   m.on("click",function(ev){L.DomEvent.stopPropagation(ev);var t=e.trips.slice().sort(fpByDate)[0];if(t)openMapSheet(t,{name:e.name,lat:xy[0],lng:xy[1]})});
+   FPX.push({m:m,key:e.key,xy:xy,e:e});ex.push(xy)});
+  if(ex.length){mv.pts=(mv.pts||[]).concat(ex);mv.map.fitBounds(mv.pts,{padding:[30,30],maxZoom:6})}}}catch(err){}
+ fpRefresh(real,false)}
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-a]");if(!b)return;var a=b.dataset.a,v=b.dataset.v;
+ if(a==="statopen"){FP.kind=FP.kind===v?null:v;FP.sel=null;try{closeMapSheet()}catch(x){}fpRefresh(fpReal(),true)}
+ else if(a==="fpsel"){if(v&&v!==FP.sel){var i=FP.items.filter(function(x){return x.id===v})[0];if(i&&!i.has){toast("這個項目還沒有地圖上的點");return}}
+  FP.sel=(!v||v===FP.sel)?null:v;try{closeMapSheet()}catch(x){}fpRefresh(fpReal(),true);
+  var on=document.querySelector("#fp-chips .fp-chip.on");if(on&&on.scrollIntoView)on.scrollIntoView({inline:"center",block:"nearest"})}});
+document.addEventListener("keydown",function(e){if(e.key!=="Enter"&&e.key!==" ")return;var b=e.target.closest&&e.target.closest("#stats .stat[data-a]");if(b){e.preventDefault();b.click()}});

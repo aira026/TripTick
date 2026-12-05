@@ -7,10 +7,10 @@ init(){this.map=L.map("map").setView([30,120],2);
 onPick(t,s,m){m.bindPopup(popEl([["pt",s.name],["pd",t.title+(s.day?"・D"+s.day:"")]])).openPopup()},
 pick(m){this.unpick();this.cur=m;m.setStyle({radius:10,weight:3});m.bringToFront()},
 unpick(){if(this.cur){this.cur.setStyle({radius:7,weight:2});this.cur=null}},
-render(trips){this.layer.clearLayers();this.cur=null;const all=[],col={past:"#8a8178",now:MAP_PIN,future:"#8c9a8b"};
+render(trips){this.layer.clearLayers();this.cur=null;this.marks=[];this.lines=[];const all=[],col={past:"#8a8178",now:MAP_PIN,future:"#8c9a8b"};
  trips.forEach(t=>{if(t.locked||!t.spots)return;const c=col[t.status],pts=[...t.spots].sort((a,b)=>a.day-b.day).map(s=>[s.lat,s.lng]);
-  if(pts.length>1)L.polyline(pts,{color:c,weight:3.5,opacity:.85,dashArray:'6, 8'}).addTo(this.layer);
-  t.spots.forEach(s=>{all.push([s.lat,s.lng]);const m=L.circleMarker([s.lat,s.lng],{radius:7,color:"#FFFFFF",weight:2,fillColor:MAP_PIN,fillOpacity:.9}).addTo(this.layer);m.on("click",e=>{L.DomEvent.stopPropagation(e);this.pick(m);this.onPick(t,s,m)})})});
+  if(pts.length>1)this.lines.push({l:L.polyline(pts,{color:c,weight:3.5,opacity:.85,dashArray:'6, 8'}).addTo(this.layer),t:t});
+  t.spots.forEach(s=>{all.push([s.lat,s.lng]);const m=L.circleMarker([s.lat,s.lng],{radius:7,color:"#FFFFFF",weight:2,fillColor:MAP_PIN,fillOpacity:.9}).addTo(this.layer);this.marks.push({m:m,t:t,s:s});m.on("click",e=>{L.DomEvent.stopPropagation(e);this.pick(m);this.onPick(t,s,m)})})});
  this.pts=all;if(all.length)this.map.fitBounds(all,{padding:[30,30],maxZoom:6})},
 refresh(){setTimeout(()=>{try{this.map.invalidateSize();if(this.pts&&this.pts.length)this.map.fitBounds(this.pts,{padding:[30,30],maxZoom:6})}catch(e){}},60)}};
 
