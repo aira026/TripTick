@@ -1080,3 +1080,23 @@ body.editing .pt-row .pt-ed .x{display:flex;align-items:center;justify-content:c
 .ai-paste summary{list-style:none;cursor:pointer}
 .ai-paste summary::-webkit-details-marker{display:none}
 .ai-paste textarea{margin-top:12px}
+
+/* patch-pin-note */
+.it .bd b .mpin{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;margin:-13px -10px -13px -6px;vertical-align:middle;color:inherit;opacity:.7;text-decoration:none;background:none;border:0;-webkit-tap-highlight-color:transparent}
+.it .bd b .mpin svg{width:18px;height:18px;display:block}
+.it .bd details.mv{margin:0}
+.it .bd details.mv>summary{display:inline-flex;align-items:center;gap:4px;min-height:44px;font-size:13px;font-weight:400;color:inherit;opacity:.65;cursor:pointer;list-style:none}
+.it .bd details.mv>summary::-webkit-details-marker{display:none}
+.it .bd details.mv>summary::marker{content:""}
+.it .bd details.mv .mvt{transition:transform .2s}
+.it .bd details.mv[open] .mvt{transform:rotate(180deg)}
+@media (prefers-reduced-motion:reduce){.it .bd details.mv .mvt{transition:none}}
+
+/* patch-pin-note2 */
+.it .bd b .mpin{position:relative}
+.it .bd b .mpin::before{content:"";position:absolute;left:50%;top:50%;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;box-sizing:border-box;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);background:color-mix(in srgb,currentColor 12%,transparent);border:1px solid color-mix(in srgb,currentColor 30%,transparent)}
+.it .bd b .mpin svg{position:relative;width:16px;height:16px}
+
+/* patch-pin-note3 */
+.it .bd b .mpin{margin-left:2px}
+.it .bd details.mv>p{color:inherit!important;opacity:.82;margin:0 0 8px}
