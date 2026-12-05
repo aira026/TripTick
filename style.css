@@ -1122,3 +1122,6 @@ a.pill.lvnav .ic{margin:0!important}
 
 /* patch-dot-thin */
 .dot{border-width:1px;font-weight:700}
+
+/* patch-fc-edit-icon */
+.fc-act .i-edit{background:#fff}
